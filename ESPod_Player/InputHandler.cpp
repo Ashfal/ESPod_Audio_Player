@@ -1,5 +1,6 @@
 #include "InputHandler.h"
 #include "BluetoothManager.h"
+#include <driver/gpio.h>
 
 Button buttons[] = {
     {BTN_UP, false, 0, false},
@@ -17,7 +18,7 @@ void enterDeepSleep() {
 
     esp_sleep_enable_ext0_wakeup((gpio_num_t)BTN_PLAY, 0); // 0 = LOW
     delay(3000);
-    gpio_hold_en(GPIO_NUM_27);
+    gpio_hold_en((gpio_num_t)PIN_TFT_BL);
     gpio_deep_sleep_hold_en();
     esp_deep_sleep_start();
 }

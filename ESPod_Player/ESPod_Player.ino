@@ -54,9 +54,9 @@ void setup() {
 
     dataMutex = xSemaphoreCreateMutex();
 
-    xTaskCreatePinnedToCore(AudioTask, "AudioTask", 8192, NULL, 3, &AudioTaskHandle, 1);
+    xTaskCreatePinnedToCore(AudioTask, "AudioTask", 10240, NULL, 3, &AudioTaskHandle, 1);
     xTaskCreatePinnedToCore(InputTask, "InputTask", 4096, NULL, 2, NULL, 0);
-    xTaskCreatePinnedToCore(UITask,    "UITask",    4096, NULL, 1, NULL, 0);
+    xTaskCreatePinnedToCore(UITask,    "UITask",    8192, NULL, 1, NULL, 0);
     
 }
 

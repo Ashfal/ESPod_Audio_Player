@@ -23,6 +23,7 @@
 #define BTN_CENTER      0  
 
 #define PIN_BATTERY     35
+#define PIN_TFT_BL      27      // backlight (Light_PWM in LGFX_Config.h)
 #define R1_VALUE        11.2
 #define R2_VALUE        10.0
 #define MAX_VOLUME          21      // top of the 0..21 volume scale used everywhere

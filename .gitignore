@@ -1,0 +1,8 @@
+# Arduino CLI & build artifacts
+build/
+.build/
+*.build/
+compile_commands.json
+.clangd
+.clangd/
+.vscode/

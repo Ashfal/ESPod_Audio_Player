@@ -18,7 +18,7 @@ Proyek pemutar musik dan bluetooth receiver portabel berbasis **ESP32** yang men
 
 - **Arsitektur Multithreading FreeRTOS:**
   - `AudioTask` (Core 1): Menangani decoding I2S dan pembacaan file SD Card secara *real-time*.
-  - `UITask` (Core 0): Merender tampilan visual pada Layar TFT tanpa *flicker* menggunakan *PSRAM Sprite*.
+  - `UITask` (Core 0): Merender antarmuka UI moderen menggunakan **LVGL v8.3** dan **LovyanGFX** dengan *DMA double buffering* berkecepatan tinggi tanpa *flicker*.
   - `InputTask` (Core 0): Menangani deteksi tombol, *debouncing*, *long press*, dan *fast scroll*.
 - **Format Audio yang Didukung:** `.mp3`, `.wav`, `.flac`, `.opus`, `.aac`.
 - **Mendukung Mode Bluetoth Reveiver:** `💡 BARU!!!`.
@@ -34,7 +34,7 @@ Proyek pemutar musik dan bluetooth receiver portabel berbasis **ESP32** yang men
 | Komponen | Spesifikasi / Keterangan |
 | :--- | :--- |
 | **Microcontroller** | ESP32-WROVER (Sangat direkomendasikan modul dengan PSRAM aktif) |
-| **Display** | TFT SPI Display 240x240 Pixel (Driver ST7789 / ILI9341 via `TFT_eSPI`) |
+| **Display** | TFT SPI Display 240x240 Pixel (Driver ST7789 via `LovyanGFX` & `LVGL v8.3`) |
 | **Audio DAC / Amp** | Modul I2S DAC (misal: MAX98357A / PCM5102A / UDA1334A) |
 | **Storage** | Modul MicroSD Card (Interface HSPI / SPI) |
 | **Tombol Navigasi** | 5x Push Button (*Tactile Switch*) |
@@ -64,7 +64,7 @@ Proyek pemutar musik dan bluetooth receiver portabel berbasis **ESP32** yang men
 ---
 
 ### 3. Modul Display ST7789
-*(File Konfigurasi Library TFT_eSPI = "User_Setup.h").*
+*(Konfigurasi display dilakukan langsung di kode via `LGFX_Config.h` & `Config.h` — tidak perlu mengubah `User_Setup.h` di dalam folder library!)*
 
 | Nama Display | Pin ESP32 | Keterangan |
 | :--- | :--- | :--- |
@@ -192,17 +192,17 @@ Program ini membagi beban kerja ke dalam 3 Task FreeRTOS:
 
 ```text
 .
-├── Config.h              # Konfigurasi Pinout, Kode Warna TFT, Structure, & Extern Globals
+├── Config.h              # Konfigurasi Pinout, Kode Warna, Structure, & Extern Globals
+├── LGFX_Config.h         # Setup Driver Layar ST7789 via LovyanGFX
 ├── AudioPlayer.h         # Header fungsi dekoder audio I2S dan pembacaan folder SD Card
 ├── AudioPlayer.cpp       # Implementasi FreeRTOS Task Audio & Callback I2S
 ├── BluetoothManager.h    # Header Implementasi Kontrol Bluetooth
 ├── BluetoothManager.cpp  # Implementasi Kontrol Bluetooth
-├── AudioPlayer.cpp       # Implementasi FreeRTOS Task Audio & Callback I2S
-├── UIRenderer.h          # Header UI Renderer & Tampilan Layar
-├── UIRenderer.cpp        # Implementasi pembacaan ADC Baterai, Sprites, & Drawing UI
+├── UIRenderer.h          # Header LVGL & LovyanGFX Display Engine
+├── UIRenderer.cpp        # Implementasi UI LVGL v8.3 (Header, Menu, Player, Bluetooth, Equalizer)
 ├── InputHandler.h        # Header penanganan input tombol
 ├── InputHandler.cpp      # Logic pembacaan tombol (Short Press, Long Press, Scrubber Mode)
-└── main.cpp / .ino       # Setup awal FreeRTOS tasks & Inisialisasi Mutex Semaphore
+└── ESPod_Player.ino      # Setup awal FreeRTOS tasks & inisialisasi hardware
 ```
 
 ---
@@ -210,6 +210,7 @@ Program ini membagi beban kerja ke dalam 3 Task FreeRTOS:
 ## 🚀 Requirement Library
 
 Sebelum mengompilasi kode pada Arduino IDE atau PlatformIO, pastikan library berikut telah terinstal:
-1. **[TFT_eSPI](https://github.com/Bodmer/TFT_eSPI)** — Sesuaikan konfigurasi driver layar (misal: ST7789) di file `User_Setup.h` milik library.
-2. **[ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S)** — Library decoder I2S audio stream.
-3. **[ESP32-A2DP](https://github.com/pschatzmann/ESP32-A2DP)** — (Library ringan untuk menerima audio A2DP via I2S).
+1. **[LovyanGFX](https://github.com/lovyan03/LovyanGFX)** — Driver display SPI berkecepatan tinggi dengan DMA.
+2. **[lvgl](https://github.com/lvgl/lvgl)** (versi **8.3.x**) — Framework GUI canggih dan responsif untuk embedded system.
+3. **[ESP32-audioI2S](https://github.com/schreibfaul1/ESP32-audioI2S)** — Library decoder I2S audio stream.
+4. **[ESP32-A2DP](https://github.com/pschatzmann/ESP32-A2DP)** — Library untuk menerima audio A2DP Bluetooth via I2S.

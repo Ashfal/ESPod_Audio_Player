@@ -1,8 +1,15 @@
 #include "AudioPlayer.h"
 #include "BluetoothManager.h"
+#include "Visualizer.h"
 
 Audio audio;
 SPIClass sdSPI(HSPI);
+
+// Called by the Audio library from the audio task with the decoded PCM,
+// BEFORE volume/gain/equalizer. Keep it fast: no blocking, no printing.
+void audio_process_raw_samples(int32_t* outBuff, int16_t validSamples) {
+    vizPushStereoI32(outBuff, validSamples);
+}
 
 void readDirectory(String path) {
     if (xSemaphoreTake(dataMutex, portMAX_DELAY) == pdTRUE) {
@@ -168,6 +175,7 @@ void AudioTask(void *pvParameters) {
                 audioTotalTime   = audio.getAudioFileDuration();
                 xSemaphoreGive(dataMutex);
             }
+            vizSetSampleRate(audio.getSampleRate());   // no-op unless the rate changed
 
             if (nextTrackRequested) {
                 nextTrackRequested = false;

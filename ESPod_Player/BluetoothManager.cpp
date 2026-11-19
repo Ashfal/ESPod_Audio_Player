@@ -1,5 +1,6 @@
 #include "BluetoothManager.h"
 #include "AudioPlayer.h"
+#include "Visualizer.h"
 
 I2SClass i2s;
 BluetoothA2DPSink a2dp_sink(i2s);
@@ -42,6 +43,12 @@ void connection_state_changed(esp_a2d_connection_state_t state, void *ptr) {
     }
 }
 
+// A2DP PCM tap for the visualizer: 16-bit stereo little-endian. Runs in the BT
+// task, so keep it light. i2s_output=true below keeps normal audio playback.
+void bt_stream_reader(const uint8_t *data, uint32_t len) {
+    vizPushStereoI16((const int16_t *)data, (int)(len / 4));
+}
+
 void startBluetoothMode() {
     Serial.println("[BT] Initializing A2DP Receiver Mode...");
     
@@ -64,7 +71,9 @@ void startBluetoothMode() {
     a2dp_sink.set_avrc_rn_play_pos_callback(avrc_play_pos_callback, 1);
     a2dp_sink.set_avrc_rn_playstatus_callback(avrc_playstatus_callback);
     a2dp_sink.set_on_connection_state_changed(connection_state_changed);
-    a2dp_sink.set_stream_reader(NULL);
+    vizReset();
+    vizSetSampleRate(44100);
+    a2dp_sink.set_stream_reader(bt_stream_reader, true);
     a2dp_sink.set_on_volumechange(volume_changed_callback);
 
     a2dp_sink.start("ESPod_Audio");

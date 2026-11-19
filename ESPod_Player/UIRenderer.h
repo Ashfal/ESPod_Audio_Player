@@ -1,13 +1,13 @@
 #ifndef UI_RENDERER_H
 #define UI_RENDERER_H
 
-#include <TFT_eSPI.h>
+#include <Arduino.h>
 #include "Config.h"
 
-void drawHeader(String title);
+// Thread-safe: may be called from any task. The panel/backlight change is
+// applied by UITask (the only task allowed to touch LVGL and the display).
 void setDisplayPower(bool turnOn);
-void showSplashScreen();
-void drawProgressBar(int percentage);
+
 void UITask(void *pvParameters);
 
 #endif
